@@ -15,8 +15,8 @@ interface RpcEntry {
     large_text?: string;
     small_image?: string;
     small_text?: string;
-    start_timestamp?: number | "now"; 
-    end_timestamp?: number; 
+    start_timestamp?: number | "now";
+    end_timestamp?: number;
     buttons?: { label: string; url: string; }[];
 }
 
@@ -28,7 +28,9 @@ const DEFAULT_RPCS = JSON.stringify([
         details: "top card details",
         state: "top card state",
         large_image: "https://imgur.com",
-        large_text: "hover text 1",
+        large_text: "large hover text 1",
+        small_image: "https://imgur.com",
+        small_text: "small hover text 1",
         start_timestamp: "now"
     },
     {
@@ -38,7 +40,9 @@ const DEFAULT_RPCS = JSON.stringify([
         details: "bottom card details",
         state: "bottom card state",
         large_image: "https://imgur.com",
-        large_text: "hover text 2",
+        large_text: "large hover text 2",
+        small_image: "https://imgur.com",
+        small_text: "small hover text 2",
         start_timestamp: "now"
     }
 ], null, 2);
