@@ -1,42 +1,44 @@
 import { definePluginSettings } from "@api/Settings";
+import { BaseText } from "@components/BaseText";
+import { Button } from "@components/Button";
 import { ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalRoot, ModalSize, openModal } from "@utils/modal";
 import definePlugin, { OptionType } from "@utils/types";
-import { ApplicationAssetUtils, Button, FluxDispatcher, Forms, React, Select, TextArea, TextInput } from "@webpack/common";
+import { ApplicationAssetUtils, FluxDispatcher, React, Select, TextArea, TextInput } from "@webpack/common";
 
 interface RpcEntry {
     application_id: string;
     name: string;
-    type?: number; // 0 = Playing, 1 = Streaming, 2 = Listening, 3 = Watching, 5 = Competing
+    type?: number; // 0 = playing, 1 = streaming, 2 = listening, 3 = watching, 5 = competing
     details?: string;
     state?: string;
     large_image?: string;
     large_text?: string;
     small_image?: string;
     small_text?: string;
-    start_timestamp?: number | "now"; // Unix ms or "now" for live elapsed timer
-    end_timestamp?: number; // Optional Unix ms for countdown timer
+    start_timestamp?: number | "now"; 
+    end_timestamp?: number; 
     buttons?: { label: string; url: string; }[];
 }
 
 const DEFAULT_RPCS = JSON.stringify([
     {
         application_id: "1111111111111111111",
-        name: "First Activity",
+        name: "first activity",
         type: 0,
-        details: "Top card details",
-        state: "Top card state",
+        details: "top card details",
+        state: "top card state",
         large_image: "https://imgur.com",
-        large_text: "Hover text 1",
+        large_text: "hover text 1",
         start_timestamp: "now"
     },
     {
         application_id: "2222222222222222222",
-        name: "Second Activity",
+        name: "second activity",
         type: 2,
-        details: "Bottom card details",
-        state: "Bottom card state",
+        details: "bottom card details",
+        state: "bottom card state",
         large_image: "https://imgur.com",
-        large_text: "Hover text 2",
+        large_text: "hover text 2",
         start_timestamp: "now"
     }
 ], null, 2);
@@ -75,12 +77,12 @@ function JsonEditorModal({ modalProps }: { modalProps: any; }) {
         try {
             const parsed = JSON.parse(value);
             if (!Array.isArray(parsed)) {
-                setError("Root JSON value must be an array [ ... ] of RPC objects.");
+                setError("root json value must be an array [ ... ] of rpc objects.");
                 return null;
             }
             return parsed;
         } catch (e: any) {
-            setError(e?.message || "Invalid JSON syntax.");
+            setError(e?.message || "invalid json syntax.");
             return null;
         }
     };
@@ -102,7 +104,7 @@ function JsonEditorModal({ modalProps }: { modalProps: any; }) {
     const handleCreatePreset = () => {
         const trimmed = newPresetName.trim();
         if (!trimmed) {
-            setError("Enter a name for the new preset first.");
+            setError("enter a name for the new preset first.");
             return;
         }
         const parsed = parseCurrentJson();
@@ -118,7 +120,7 @@ function JsonEditorModal({ modalProps }: { modalProps: any; }) {
     const handleDeletePreset = () => {
         const keys = Object.keys(presets);
         if (keys.length <= 1) {
-            setError("You must keep at least one preset.");
+            setError("you must keep at least one preset.");
             return;
         }
         const updated = { ...presets };
@@ -153,9 +155,9 @@ function JsonEditorModal({ modalProps }: { modalProps: any; }) {
     return (
         <ModalRoot {...modalProps} size={ModalSize.LARGE}>
             <ModalHeader>
-                <Forms.FormTitle tag="h4" style={{ margin: 0 }}>
-                    multiRPC Editor & Presets
-                </Forms.FormTitle>
+                <BaseText size="lg" weight="semibold" style={{ margin: 0, flexGrow: 1 }}>
+                    multiRPC editor & presets
+                </BaseText>
                 <ModalCloseButton onClick={modalProps.onClose} />
             </ModalHeader>
 
@@ -170,13 +172,12 @@ function JsonEditorModal({ modalProps }: { modalProps: any; }) {
                         />
                     </div>
                     <Button
-                        color={Button.Colors.RED}
-                        look={Button.Looks.OUTLINED}
-                        size={Button.Sizes.SMALL}
+                        variant="dangerSecondary"
+                        size="small"
                         onClick={handleDeletePreset}
                         disabled={Object.keys(presets).length <= 1}
                     >
-                        Delete Preset
+                        delete preset
                     </Button>
                 </div>
 
@@ -189,11 +190,11 @@ function JsonEditorModal({ modalProps }: { modalProps: any; }) {
                         />
                     </div>
                     <Button
-                        color={Button.Colors.GREEN}
-                        size={Button.Sizes.SMALL}
+                        variant="positive"
+                        size="small"
                         onClick={handleCreatePreset}
                     >
-                        Save As New Preset
+                        save as new preset
                     </Button>
                 </div>
 
@@ -213,31 +214,29 @@ function JsonEditorModal({ modalProps }: { modalProps: any; }) {
                 />
 
                 {error && (
-                    <Forms.FormText style={{ color: "var(--text-danger)", marginTop: "8px" }}>
-                        Error: {error}
-                    </Forms.FormText>
+                    <BaseText size="sm" style={{ color: "var(--text-danger)", marginTop: "8px" }}>
+                        error: {error}
+                    </BaseText>
                 )}
             </ModalContent>
 
             <ModalFooter style={{ justifyContent: "space-between" }}>
                 <Button
-                    color={Button.Colors.PRIMARY}
-                    look={Button.Looks.OUTLINED}
+                    variant="secondary"
                     onClick={handleFormat}
                 >
-                    Format JSON
+                    format json
                 </Button>
 
                 <div style={{ display: "flex", gap: "8px" }}>
                     <Button
-                        color={Button.Colors.PRIMARY}
-                        look={Button.Looks.LINK}
+                        variant="secondary"
                         onClick={modalProps.onClose}
                     >
                         Cancel
                     </Button>
-                    <Button color={Button.Colors.BRAND} onClick={handleSave}>
-                        Save & Apply
+                    <Button variant="primary" onClick={handleSave}>
+                        save & apply
                     </Button>
                 </div>
             </ModalFooter>
@@ -248,30 +247,30 @@ function JsonEditorModal({ modalProps }: { modalProps: any; }) {
 const settings = definePluginSettings({
     openEditor: {
         type: OptionType.COMPONENT,
-        description: "Open the multiline JSON editor and manage saved RPC presets.",
+        description: "open json editor and manage saved rpc presets.",
         component: () => (
             <Button
                 onClick={() => openModal(props => <JsonEditorModal modalProps={props} />)}
             >
-                Open multiRPC Editor
+                open multiRPC editor
             </Button>
         )
     },
     activePreset: {
         type: OptionType.STRING,
-        description: "Currently active preset name.",
-        default: "Default",
+        description: "currently active preset name.",
+        default: "default",
         hidden: true
     },
     presets: {
         type: OptionType.STRING,
-        description: "Saved JSON presets map.",
+        description: "saved json presets map.",
         default: DEFAULT_PRESETS,
         hidden: true
     },
     rpcList: {
         type: OptionType.STRING,
-        description: "Active JSON array of RPC objects.",
+        description: "active json array of rpc objects.",
         default: DEFAULT_RPCS,
         onChange: () => applyRpcs()
     }
@@ -368,7 +367,7 @@ async function applyRpcs() {
 
 export default definePlugin({
     name: "multiRPC",
-    description: "Display multiple Rich Presence cards simultaneously with external images, timers, and presets.",
+    description: "why have 1 rpc when you can have more?",
     authors: [{ name: "hasssledhansel / gratedgretel", id: 197007859n }],
     settings,
 
