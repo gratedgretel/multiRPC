@@ -1,0 +1,53 @@
+name: Build Vencord Web Extension
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout plugin repo
+        uses: actions/checkout@v4
+        with:
+          path: plugin-repo
+
+      - name: Checkout Vencord
+        uses: actions/checkout@v4
+        with:
+          repository: Vendicated/Vencord
+          path: vencord
+
+      - name: Copy multiRPC userplugin into Vencord
+        run: |
+          mkdir -p vencord/src/userplugins/multiRPC
+          cp -r plugin-repo/multiRPC/* vencord/src/userplugins/multiRPC/
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+          cache-dependency-path: vencord/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: vencord
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Web Extension
+        working-directory: vencord
+        run: pnpm buildWeb
+
+      - name: Upload Extension Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vencord-multiRPC-web
+          path: vencord/dist/chromium-unpacked/
