@@ -141,7 +141,7 @@ async function applyRpcs() {
 export default definePlugin({
     name: "multiRPC",
     description: "why have 1 rpc when you can have more?",
-    authors: [{ name: "hasssledhansel / gratedgretel", id: 197007859n‎ }],
+    authors: [{ name: "hassledhansel / gratedgretel", id: 197007859n }],
     settings,
 
     start() {
