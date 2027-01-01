@@ -312,56 +312,61 @@ async function applyRpcs() {
         return;
     }
 
+    const validEntries = parsed.filter(rpc => rpc && rpc.application_id && rpc.name);
     const now = Date.now();
 
-    for (const rpc of parsed) {
-        if (!rpc.application_id || !rpc.name) continue;
+    const preparedActivities = await Promise.all(
+        validEntries.map(async rpc => {
+            const [largeImageId, smallImageId] = await Promise.all([
+                resolveAsset(rpc.application_id, rpc.large_image),
+                resolveAsset(rpc.application_id, rpc.small_image)
+            ]);
 
-        const [largeImageId, smallImageId] = await Promise.all([
-            resolveAsset(rpc.application_id, rpc.large_image),
-            resolveAsset(rpc.application_id, rpc.small_image)
-        ]);
+            const assets: Record<string, string> = {};
+            if (largeImageId) assets.large_image = largeImageId;
+            if (rpc.large_text) assets.large_text = rpc.large_text;
+            if (smallImageId) assets.small_image = smallImageId;
+            if (rpc.small_text) assets.small_text = rpc.small_text;
 
-        const assets: Record<string, string> = {};
-        if (largeImageId) assets.large_image = largeImageId;
-        if (rpc.large_text) assets.large_text = rpc.large_text;
-        if (smallImageId) assets.small_image = smallImageId;
-        if (rpc.small_text) assets.small_text = rpc.small_text;
+            const timestamps: Record<string, number> = {};
+            if (rpc.start_timestamp === "now") {
+                timestamps.start = now;
+            } else if (typeof rpc.start_timestamp === "number") {
+                timestamps.start = rpc.start_timestamp;
+            }
+            if (typeof rpc.end_timestamp === "number") {
+                timestamps.end = rpc.end_timestamp;
+            }
 
-        const timestamps: Record<string, number> = {};
-        if (rpc.start_timestamp === "now") {
-            timestamps.start = now;
-        } else if (typeof rpc.start_timestamp === "number") {
-            timestamps.start = rpc.start_timestamp;
-        }
-        if (typeof rpc.end_timestamp === "number") {
-            timestamps.end = rpc.end_timestamp;
-        }
-
-        const activity: Record<string, any> = {
-            application_id: rpc.application_id,
-            name: rpc.name,
-            type: rpc.type ?? 0,
-            details: rpc.details,
-            state: rpc.state,
-            assets: Object.keys(assets).length > 0 ? assets : undefined,
-            timestamps: Object.keys(timestamps).length > 0 ? timestamps : undefined
-        };
-
-        if (rpc.buttons && rpc.buttons.length > 0) {
-            activity.buttons = rpc.buttons.map(b => b.label);
-            activity.metadata = {
-                button_urls: rpc.buttons.map(b => b.url)
+            const activity: Record<string, any> = {
+                application_id: rpc.application_id,
+                name: rpc.name,
+                type: rpc.type ?? 0,
+                details: rpc.details,
+                state: rpc.state,
+                assets: Object.keys(assets).length > 0 ? assets : undefined,
+                timestamps: Object.keys(timestamps).length > 0 ? timestamps : undefined
             };
-        }
 
+            if (rpc.buttons && rpc.buttons.length > 0) {
+                activity.buttons = rpc.buttons.map(b => b.label);
+                activity.metadata = {
+                    button_urls: rpc.buttons.map(b => b.url)
+                };
+            }
+
+            return { appId: rpc.application_id, activity };
+        })
+    );
+
+    for (const { appId, activity } of preparedActivities) {
         FluxDispatcher.dispatch({
             type: "LOCAL_ACTIVITY_UPDATE",
             activity,
-            socketId: `multiRPC-${rpc.application_id}`
+            socketId: `multiRPC-${appId}`
         });
 
-        activeAppIds.push(rpc.application_id);
+        activeAppIds.push(appId);
     }
 }
 
