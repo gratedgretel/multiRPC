@@ -66,7 +66,9 @@ this is so the extracted folder youre about to load doesnt cause any problems wi
 2ND RPC CARD WILL TAKE AWHILE TO LOAD!!!!!!!
 <p>you will need to use an application id for this. DO NOT USE THE SAME ONE OR IT WONT WORK!!!</p>
 <p>same with the status, DONT USE THE SAME NUMBER OR THEY WILL OVERLAP!!!</p>
-0 = playing, 1 = streaming, 2 = listening, 3 = watching, 5 = competing
+<p>0 = playing, 1 = streaming, 2 = listening, 3 = watching, 5 = competing</p>
+
+
 <details>
 <summary><b>features</b></summary>
 <br/>
@@ -76,5 +78,5 @@ this is so the extracted folder youre about to load doesnt cause any problems wi
 !!!! it might bug out a bit if you have a custom theme on !!!!!!!!
 <br/><br/>
 </details>
-
+<p>if you simply want 1 custom rpc and 1 other rpc like for listening stuff on spotify, just fill in your first slot inside your json editor and leave the other one empty.</p>
 <p>this might work the same with equicord but youd have to go through the same pain i went through to change the vencord thing to equicord</p>
