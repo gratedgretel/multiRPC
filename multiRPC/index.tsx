@@ -44,7 +44,7 @@ const DEFAULT_RPCS = JSON.stringify([
 ], null, 2);
 
 const DEFAULT_PRESETS = JSON.stringify({
-    Default: JSON.parse(DEFAULT_RPCS)
+    default: JSON.parse(DEFAULT_RPCS)
 });
 
 function loadPresets(): Record<string, RpcEntry[]> {
@@ -56,7 +56,7 @@ function loadPresets(): Record<string, RpcEntry[]> {
     } catch {
         // Fallback below
     }
-    return { Default: JSON.parse(DEFAULT_RPCS) };
+    return { default: JSON.parse(DEFAULT_RPCS) };
 }
 
 function JsonEditorModal({ modalProps }: { modalProps: any; }) {
@@ -184,7 +184,7 @@ function JsonEditorModal({ modalProps }: { modalProps: any; }) {
                 <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "12px" }}>
                     <div style={{ flex: 1 }}>
                         <TextInput
-                            placeholder="New preset name (e.g., Gaming, AFK)..."
+                            placeholder="new preset name (e.g., gaming, afk, etc)"
                             value={newPresetName}
                             onChange={setNewPresetName}
                         />
@@ -233,7 +233,7 @@ function JsonEditorModal({ modalProps }: { modalProps: any; }) {
                         variant="secondary"
                         onClick={modalProps.onClose}
                     >
-                        Cancel
+                        cancel
                     </Button>
                     <Button variant="primary" onClick={handleSave}>
                         save & apply
@@ -284,7 +284,7 @@ async function resolveAsset(appId: string, key?: string): Promise<string | undef
         const ids = await ApplicationAssetUtils.fetchAssetIds(appId, [key]);
         return ids[0];
     } catch (e) {
-        console.error(`[multiRPC] Failed to resolve asset "${key}" for app ${appId}:`, e);
+        console.error(`[multiRPC] failed to resolve asset "${key}" for app ${appId}:`, e);
         return key;
     }
 }
@@ -308,7 +308,7 @@ async function applyRpcs() {
         parsed = JSON.parse(settings.store.rpcList);
         if (!Array.isArray(parsed)) return;
     } catch (e) {
-        console.error("[multiRPC] Invalid JSON in settings:", e);
+        console.error("[multiRPC] invalid json in settings:", e);
         return;
     }
 
